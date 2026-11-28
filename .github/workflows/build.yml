@@ -1,4 +1,8 @@
 name: Build
+
+# Simple release build for a fresh repository: compiles ZapFast for Linux,
+# Windows and macOS and attaches each binary to the run as an artifact.
+# Start it from the Actions tab ("Run workflow") or by pushing to main.
 on:
   push:
     branches: [main]
@@ -6,10 +10,13 @@ on:
       - docs/**
       - '**.md'
   workflow_dispatch:
+
 permissions:
   contents: read
+
 env:
   CARGO_TERM_COLOR: always
+
 jobs:
   build:
     name: build (${{ matrix.os }})
@@ -30,6 +37,7 @@ jobs:
             artifact: zapfast-macos-arm64
     steps:
       - uses: actions/checkout@v7
+      # rust-toolchain.toml pins the exact compiler; rustup installs it on first use.
       - uses: dtolnay/rust-toolchain@stable
       - name: GUI build dependencies
         if: runner.os == 'Linux'
