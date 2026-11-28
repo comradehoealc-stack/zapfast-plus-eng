@@ -36,13 +36,13 @@ fn gb_switch(
     }
 }
 
-/// 1..10: Privacidade e discrição.
+/// 1..10: Privacy and discretion.
 fn privacy_section(app: &App) -> Section {
     let locale = app.locale;
     let palette = app.palette;
     let mut s = Section::new(Text::from(gettext(locale, "GB — Privacy & discretion").into_owned()));
 
-    // #4 Modo fantasma (master switch)
+    // #4 Ghost mode (master switch)
     s.row(
         gettext(locale, "Ghost mode").into_owned(),
         gettext(locale, "Freezes last seen, enables passive receipts (1 local tick), hides typing, pauses auto-replies, and blocks read, audio, status, and call receipts.").into_owned(),
@@ -56,7 +56,7 @@ fn privacy_section(app: &App) -> Section {
         },
     );
 
-    // #4b Sincronizar privacidade na conta no Modo Fantasma
+    // #4b Sync account privacy settings while in Ghost mode
     s.row(
         gettext(locale, "Sync account privacy in Ghost mode").into_owned(),
         gettext(locale, "Applies on WhatsApp servers: Last seen = Nobody (keeping exceptions), Online = Same as last seen, and Read receipts = Off, preventing Online, Last seen, blue tick, and Status view leaks from your linked phone. Restores previous values when disabled.").into_owned(),
@@ -70,7 +70,7 @@ fn privacy_section(app: &App) -> Section {
         },
     );
 
-    // #1 Congelar visto por último
+    // #1 Freeze last seen
     s.row(
         gettext(locale, "Freeze last seen").into_owned(),
         gettext(locale, "Prevents ZapFast from announcing online presence while the app is open.").into_owned(),
@@ -84,7 +84,7 @@ fn privacy_section(app: &App) -> Section {
         },
     );
 
-    // #2 Ocultar segundo visto (manter apenas 1 visto)
+    // #2 Hide the second tick (keep only 1 tick)
     s.row(
         gettext(locale, "Hide 2nd tick (1 tick)").into_owned(),
         gettext(locale, "ZapFast Plus sends only passive receipts (inactive) and blocks all local leaks (typing, read, played audio, status, and call receipts). Your linked primary phone still confirms delivery while online.").into_owned(),
@@ -98,7 +98,7 @@ fn privacy_section(app: &App) -> Section {
         },
     );
 
-    // #3 Confirmação de leitura somente após responder
+    // #3 Send read receipts only after replying
     s.row(
         gettext(locale, "Read receipts only after replying").into_owned(),
         gettext(locale, "Holds blue ticks when opening a chat and only sends the receipt once you reply in that conversation.").into_owned(),
@@ -112,7 +112,7 @@ fn privacy_section(app: &App) -> Section {
         },
     );
 
-    // #5 Anti-apagar mensagens
+    // #5 Anti-delete messages
     s.row(
         gettext(locale, "Anti-delete messages").into_owned(),
         gettext(locale, "Keeps the original content locally when the sender deletes a message for everyone, showing a notice in the bubble.").into_owned(),
@@ -126,7 +126,7 @@ fn privacy_section(app: &App) -> Section {
         },
     );
 
-    // #6 Anti-apagar status
+    // #6 Anti-delete status
     s.row(
         gettext(locale, "Anti-delete statuses").into_owned(),
         gettext(locale, "Keeps captured statuses saved locally even when the contact deletes them later.").into_owned(),
@@ -140,7 +140,7 @@ fn privacy_section(app: &App) -> Section {
         },
     );
 
-    // Visualização única: preservação, máscara ao clicar e modo de pareamento Android
+    // View-once: preservation, click-to-reveal mask, and Android pairing mode
     s.row(
         gettext(locale, "View and preserve view-once media").into_owned(),
         gettext(locale, "Decrypts and saves view-once photos, videos, and audio locally when media keys arrive, allowing unlimited replay and saving without sending an open receipt.").into_owned(),
@@ -220,7 +220,7 @@ fn privacy_section(app: &App) -> Section {
         );
     }
 
-    // #7 Visualizar status anonimamente
+    // #7 View status anonymously
     s.row(
         gettext(locale, "View statuses anonymously").into_owned(),
         gettext(locale, "Does not send a view receipt when opening statuses in ZapFast's viewer.").into_owned(),
@@ -234,7 +234,7 @@ fn privacy_section(app: &App) -> Section {
         },
     );
 
-    // #8 Modo privacidade de tela (blur)
+    // #8 Screen privacy mode (blur)
     s.row(
         gettext(locale, "Screen privacy mode").into_owned(),
         gettext(locale, "Hides names, avatars, and previews in the chat list, revealing them only on hover (Ctrl+Shift+B).").into_owned(),
@@ -261,7 +261,7 @@ fn privacy_section(app: &App) -> Section {
         },
     );
 
-    // #9 & #10 resumo rápido (já nativos no ZapFast + novos intervalos de bloqueio 5/30 min)
+    // #9 & #10 quick summary (already native in ZapFast + new 5/30 min lock intervals)
     let lock_status = if app.settings.chat_lock_code_hash.is_some() {
         gettext(locale, "Locked chats code active")
     } else {
@@ -285,13 +285,13 @@ fn privacy_section(app: &App) -> Section {
     s
 }
 
-/// 11..20: Mensagens e produtividade.
+/// 11..20: Messaging and productivity.
 fn productivity_section(app: &App) -> Section {
     let locale = app.locale;
     let palette = app.palette;
     let mut s = Section::new(Text::from(gettext(locale, "GB — Messaging & productivity").into_owned()));
 
-    // #13 Mensagem rápida para número não salvo
+    // #13 Quick message to an unsaved number
     s.block(
         vec![
             Text::from(gettext(locale, "Quick message to unsaved number").into_owned()),
@@ -336,7 +336,7 @@ fn productivity_section(app: &App) -> Section {
         },
     );
 
-    // #14 Transmissão / envio em massa
+    // #14 Broadcast / bulk sending
     s.row(
         gettext(locale, "Broadcast & bulk send").into_owned(),
         gettext(locale, "Select multiple chats at once and send the same message to all of them.").into_owned(),
@@ -349,7 +349,7 @@ fn productivity_section(app: &App) -> Section {
         },
     );
 
-    // #16 Tradutor integrado na bolha
+    // #16 Translator built into the message bubble
     s.row(
         gettext(locale, "Built-in message translator").into_owned(),
         gettext(locale, "Adds a \"Translate\" button to each message menu and displays the translation inside the bubble.").into_owned(),
@@ -386,7 +386,7 @@ fn productivity_section(app: &App) -> Section {
         },
     );
 
-    // #17 Confirmação antes de enviar figurinha ou áudio
+    // #17 Confirm before sending a sticker or voice note
     s.row(
         gettext(locale, "Confirm before sending sticker").into_owned(),
         gettext(locale, "Asks for confirmation before sending stickers to prevent accidental sends.").into_owned(),
@@ -412,7 +412,7 @@ fn productivity_section(app: &App) -> Section {
         },
     );
 
-    // #18 Desativar / confirmar chamadas acidentais
+    // #18 Disable / confirm calls (avoids accidental calls)
     s.row(
         gettext(locale, "Hide call buttons in header").into_owned(),
         gettext(locale, "Hides the voice and video call icons at the top of the chat.").into_owned(),
@@ -438,7 +438,7 @@ fn productivity_section(app: &App) -> Section {
         },
     );
 
-    // #15 Modelos de respostas rápidas (/atalho)
+    // #15 Quick-reply templates (/shortcut)
     s.block(
         vec![
             Text::from(gettext(locale, "Quick replies").into_owned()),
@@ -510,7 +510,7 @@ fn productivity_section(app: &App) -> Section {
         },
     );
 
-    // #12 Resposta automática por palavra-chave ou horário
+    // #12 Auto-reply by keyword or time of day
     s.row(
         gettext(locale, "Keyword or schedule auto-reply").into_owned(),
         gettext(locale, "Automatically replies to incoming messages matching the rules below (5-minute cooldown per chat).").into_owned(),
@@ -610,7 +610,7 @@ fn productivity_section(app: &App) -> Section {
         },
     );
 
-    // #11 Agendamento de mensagens + #20 Lembretes ativos
+    // #11 Scheduled messages + #20 Active reminders
     s.block(
         vec![
             Text::from(gettext(locale, "Scheduled messages").into_owned()),
@@ -717,13 +717,13 @@ fn productivity_section(app: &App) -> Section {
     s
 }
 
-/// 21..25: Mídia, áudio e status.
+/// 21..25: Media, audio, and status.
 fn media_status_section(app: &App) -> Section {
     let locale = app.locale;
     let palette = app.palette;
     let mut s = Section::new(Text::from(gettext(locale, "GB — Media, audio & status").into_owned()));
 
-    // #21 Visualizador + download de status com um clique
+    // #21 Status viewer + one-click download
     let status_count = app.gb.statuses.len();
     s.row(
         gettext(locale, "Captured statuses (download & anonymous mode)").into_owned(),
@@ -735,7 +735,7 @@ fn media_status_section(app: &App) -> Section {
         },
     );
 
-    // #22 Download em massa de mídias de uma conversa
+    // #22 Bulk download of all media in a chat
     s.row(
         gettext(locale, "Bulk chat media download").into_owned(),
         gettext(locale, "Downloads and exports all media from the currently open chat to your Downloads folder.").into_owned(),
@@ -758,7 +758,7 @@ fn media_status_section(app: &App) -> Section {
         },
     );
 
-    // #23 Velocidade de áudio personalizada (1x, 1.25x, 1.5x, 1.75x, 2x, 2.5x)
+    // #23 Custom audio playback speed (1x, 1.25x, 1.5x, 1.75x, 2x, 2.5x)
     s.row(
         gettext(locale, "Default voice playback speed").into_owned(),
         gettext(locale, "Choose the default speed (1x to 2.5x).").into_owned(),
@@ -790,7 +790,7 @@ fn media_status_section(app: &App) -> Section {
         },
     );
 
-    // #24 Download de figurinhas (informativo + disponível no menu de cada figurinha)
+    // #24 Sticker download (informational + available in each sticker's menu)
     s.row(
         gettext(locale, "Save stickers as PNG / WebP").into_owned(),
         gettext(locale, "Available in any sticker's context menu in chat (Save sticker PNG or WebP).").into_owned(),
@@ -799,7 +799,7 @@ fn media_status_section(app: &App) -> Section {
         },
     );
 
-    // #25 Enviar imagens sempre em qualidade máxima (HD)
+    // #25 Always send images in maximum quality (HD)
     s.row(
         gettext(locale, "High quality (JPEG 98) when converting images").into_owned(),
         gettext(locale, "Uses JPEG quality 98 when converting PNG/WebP and pasted images; original JPEGs are sent without recompression.").into_owned(),
@@ -816,13 +816,13 @@ fn media_status_section(app: &App) -> Section {
     s
 }
 
-/// 26..30: Interface e organização.
+/// 26..30: Interface and organization.
 fn interface_section(app: &App) -> Section {
     let locale = app.locale;
     let palette = app.palette;
     let mut s = Section::new(Text::from(gettext(locale, "GB — Interface & organization").into_owned()));
 
-    // #26 Abas separadas no topo (Conversas, Não lidas, Grupos, Favoritos)
+    // #26 Separate top tabs (Chats, Unread, Groups, Favorites)
     s.row(
         gettext(locale, "Separate top tabs (GB style)").into_owned(),
         gettext(locale, "Shows a tab bar with unread counters for Chats, Unread, Groups, and Favorites.").into_owned(),
@@ -836,7 +836,7 @@ fn interface_section(app: &App) -> Section {
         },
     );
 
-    // #27 Fixar mais de 3 conversas no topo
+    // #27 Pin more than 3 chats at the top
     let local_pins = app.settings.gb.local_pinned_chats.len();
     s.row(
         gettext(locale, "Pin more than 3 chats to top").into_owned(),
@@ -851,7 +851,7 @@ fn interface_section(app: &App) -> Section {
         },
     );
 
-    // #28 Notificação personalizada por contato (som + alerta de online)
+    // #28 Per-contact notification (sound + online alert)
     s.block(
         vec![
             Text::from(gettext(locale, "Contact online alerts").into_owned()),
@@ -907,7 +907,7 @@ fn interface_section(app: &App) -> Section {
         },
     );
 
-    // #29 Personalização de fontes, tamanho do texto e arredondamento das bolhas
+    // #29 Customize fonts, text size, and bubble roundness
     s.row(
         gettext(locale, "Bubble corner radius").into_owned(),
         gettext(locale, "Adjust bubble corner rounding (0 = theme default, up to 24 px).").into_owned(),
@@ -951,7 +951,7 @@ fn interface_section(app: &App) -> Section {
         },
     );
 
-    // #30 Papel de parede diferente por conversa
+    // #30 Different wallpaper for each chat
     let wp_count = app.settings.gb.chat_wallpapers.len();
     s.row(
         gettext(locale, "Per-chat wallpaper").into_owned(),
