@@ -44,7 +44,7 @@ pub fn inspect_media(
         return inspect_video(source, cache_dir);
     }
 
-    let bytes = std::fs::read(source).map_err(|error| format!("Não foi possível ler o arquivo: {error}"))?;
+    let bytes = std::fs::read(source).map_err(|error| format!("Could not read the file: {error}"))?;
     let (width, height, transparent) = inspect(&bytes)?;
     let animated = is_animated_image(&bytes, &ext);
     let kind = if animated {
@@ -103,7 +103,7 @@ fn inspect_video(source: &Path, cache_dir: &Path) -> Result<StickerSourceInspect
             .args(["-frames:v", "1", "-f", "image2"])
             .arg(&preview_path)
             .status()
-            .map_err(|error| format!("Erro ao executar ffmpeg: {error}"))?;
+            .map_err(|error| format!("Error running ffmpeg: {error}"))?;
         if status.success() && preview_path.is_file() {
             let png = std::fs::read(&preview_path).map_err(|error| error.to_string())?;
             let (width, height, _) = inspect(&png)?;
@@ -121,14 +121,14 @@ fn inspect_video(source: &Path, cache_dir: &Path) -> Result<StickerSourceInspect
 
     // In-process H.264 MP4 fallback (works on Windows/macOS/Linux without ffmpeg).
     let bytes = std::fs::read(source)
-        .map_err(|error| format!("Não foi possível ler o vídeo: {error}"))?;
+        .map_err(|error| format!("Could not read the video: {error}"))?;
     if let Some(poster) = crate::animation::poster(&bytes) {
         let width = poster.width.max(1);
         let height = poster.height.max(1);
         let duration = (poster.seconds as f32).max(1.0);
         if let Some(rgb) = poster.picture {
             rgb.save(&preview_path)
-                .map_err(|error| format!("Não foi possível gerar prévia do vídeo: {error}"))?;
+                .map_err(|error| format!("Could not generate video preview: {error}"))?;
             let (pw, ph) = rgb.dimensions();
             return Ok(StickerSourceInspection {
                 source: source.to_path_buf(),
@@ -143,7 +143,7 @@ fn inspect_video(source: &Path, cache_dir: &Path) -> Result<StickerSourceInspect
     }
 
     Err(
-        "Não foi possível abrir este vídeo. Instale o ffmpeg ou escolha um arquivo MP4 (H.264)."
+        "Could not open this video. Install ffmpeg or choose an MP4 (H.264) file."
             .to_owned(),
     )
 }
@@ -261,11 +261,11 @@ fn decode_animated_image(bytes: &[u8]) -> Result<Vec<(image::RgbaImage, u32)>, S
     if bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a") {
         use image::AnimationDecoder;
         let decoder = image::codecs::gif::GifDecoder::new(Cursor::new(bytes))
-            .map_err(|error| format!("Não foi possível decodificar o GIF: {error}"))?;
+            .map_err(|error| format!("Could not decode the GIF: {error}"))?;
         let mut frames = Vec::new();
         let mut elapsed = 0u64;
         for frame in decoder.into_frames() {
-            let frame = frame.map_err(|error| format!("Erro em quadro do GIF: {error}"))?;
+            let frame = frame.map_err(|error| format!("Error in GIF frame: {error}"))?;
             let (num, den) = frame.delay().numer_denom_ms();
             let delay = if den == 0 { 100 } else { (num / den).max(20) };
             frames.push((frame.into_buffer(), delay));
@@ -279,7 +279,7 @@ fn decode_animated_image(bytes: &[u8]) -> Result<Vec<(image::RgbaImage, u32)>, S
 
     if bytes.len() > 12 && &bytes[0..4] == b"RIFF" && &bytes[8..12] == b"WEBP" {
         let decoder = webp_animation::Decoder::new(bytes)
-            .map_err(|error| format!("Não foi possível decodificar o WebP animado: {error:?}"))?;
+            .map_err(|error| format!("Could not decode the animated WebP: {error:?}"))?;
         let mut frames = Vec::new();
         let mut last_ts = 0i32;
         for frame in decoder.into_iter() {
@@ -301,7 +301,7 @@ fn decode_animated_image(bytes: &[u8]) -> Result<Vec<(image::RgbaImage, u32)>, S
     }
 
     let picture = image::load_from_memory(bytes)
-        .map_err(|error| format!("Não foi possível abrir a imagem: {error}"))?
+        .map_err(|error| format!("Could not open the image: {error}"))?
         .to_rgba8();
     Ok(vec![(picture, 100)])
 }
@@ -332,7 +332,7 @@ fn encode_animated_frames(
         smallest = webp;
     }
     if smallest.is_empty() {
-        return Err("Não foi possível codificar a figurinha animada".to_owned());
+        return Err("Could not encode the animated sticker".to_owned());
     }
     Ok(smallest)
 }
@@ -354,7 +354,7 @@ fn encode_webp_animation(
             ..Default::default()
         },
     )
-    .map_err(|error| format!("Erro ao inicializar WebP animado: {error:?}"))?;
+    .map_err(|error| format!("Error initializing animated WebP: {error:?}"))?;
 
     let mut clock = 0i32;
     let mut idx = 0usize;
@@ -369,17 +369,17 @@ fn encode_webp_animation(
         }
         encoder
             .add_frame(img.as_raw(), clock)
-            .map_err(|error| format!("Erro ao adicionar quadro WebP: {error:?}"))?;
+            .map_err(|error| format!("Error adding WebP frame: {error:?}"))?;
         clock = clock.saturating_add(delay.clamp(20, 4000) as i32);
         added += 1;
         idx += stride.max(1);
     }
     if added == 0 {
-        return Err("Nenhum quadro disponível para a figurinha animada".to_owned());
+        return Err("No frames available for the animated sticker".to_owned());
     }
     let data = encoder
         .finalize(clock)
-        .map_err(|error| format!("Erro ao finalizar WebP animado: {error:?}"))?;
+        .map_err(|error| format!("Error finalizing animated WebP: {error:?}"))?;
     Ok(data.to_vec())
 }
 
@@ -417,10 +417,10 @@ fn make_video_sticker(
                     "pipe:1",
                 ])
                 .output()
-                .map_err(|error| format!("Erro ao converter vídeo com ffmpeg: {error}"))?;
+                .map_err(|error| format!("Error converting video with ffmpeg: {error}"))?;
             if !output.status.success() || output.stdout.is_empty() {
                 let err = String::from_utf8_lossy(&output.stderr);
-                return Err(format!("Falha ao converter vídeo: {}", err.trim()));
+                return Err(format!("Failed to convert video: {}", err.trim()));
             }
             if output.stdout.len() <= ANIMATED_LIMIT {
                 return Ok(output.stdout);
@@ -434,9 +434,9 @@ fn make_video_sticker(
 
     // In-process H.264 MP4 fallback when ffmpeg is not installed.
     let bytes = std::fs::read(source)
-        .map_err(|error| format!("Não foi possível ler o vídeo: {error}"))?;
+        .map_err(|error| format!("Could not read the video: {error}"))?;
     let (_, _, _, all_frames) = crate::animation::decode_mp4_rgba(&bytes, 240).ok_or_else(|| {
-        "Não foi possível decodificar este vídeo sem ffmpeg. Instale o ffmpeg para converter vídeos em figurinhas.".to_owned()
+        "Could not decode this video without ffmpeg. Install ffmpeg to convert videos into stickers.".to_owned()
     })?;
     let start_ms = (start * 1000.0) as u64;
     let end_ms = ((start + duration) * 1000.0) as u64;
@@ -452,7 +452,7 @@ fn make_video_sticker(
         }
     }
     if clipped.is_empty() {
-        return Err("O trecho selecionado do vídeo não contém quadros.".to_owned());
+        return Err("The selected video segment contains no frames.".to_owned());
     }
     encode_animated_frames(&clipped, crop, false)
 }

@@ -9635,14 +9635,14 @@ impl Worker {
                     use crate::model::StickerSourceKind;
                     let dialog = match kind {
                         StickerSourceKind::Static => rfd::FileDialog::new()
-                            .set_title("Escolher imagem para figurinha estática")
-                            .add_filter("Imagens", &["png", "jpg", "jpeg", "webp", "bmp"]),
+                            .set_title("Choose image for static sticker")
+                            .add_filter("Images", &["png", "jpg", "jpeg", "webp", "bmp"]),
                         StickerSourceKind::Animated => rfd::FileDialog::new()
-                            .set_title("Escolher GIF ou WebP animado")
-                            .add_filter("Imagens animadas", &["gif", "webp"]),
+                            .set_title("Choose animated GIF or WebP")
+                            .add_filter("Animated images", &["gif", "webp"]),
                         StickerSourceKind::Video => rfd::FileDialog::new()
-                            .set_title("Escolher vídeo para figurinha")
-                            .add_filter("Vídeos", &["mp4", "webm", "mov", "mkv", "avi", "m4v"]),
+                            .set_title("Choose video for sticker")
+                            .add_filter("Videos", &["mp4", "webm", "mov", "mkv", "avi", "m4v"]),
                     };
                     let result = match dialog.pick_file() {
                         Some(path) => super::sticker_maker::inspect_media(&path, kind, &cache_dir),
@@ -9695,7 +9695,7 @@ impl Worker {
                 self.favorite_sticker(&path);
                 self.emit(Event::StickerAddedToWhatsApp(path));
                 self.emit(Event::Info(
-                    "Figurinha adicionada aos seus favoritos do WhatsApp!".to_owned(),
+                    "Sticker added to your WhatsApp favorites!".to_owned(),
                 ));
             }
             Command::SyncStickers => {
