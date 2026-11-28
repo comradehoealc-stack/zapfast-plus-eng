@@ -526,7 +526,7 @@ fn productivity_section(app: &App) -> Section {
     s.block(
         vec![
             Text::from(gettext(locale, "Auto-reply rules").into_owned()),
-            Text::from("auto reply horario palavra-chave"),
+            Text::from("auto reply schedule time keyword"),
         ],
         move |ui, app| {
             let mut remove_id = None;
@@ -614,7 +614,7 @@ fn productivity_section(app: &App) -> Section {
     s.block(
         vec![
             Text::from(gettext(locale, "Scheduled messages").into_owned()),
-            Text::from("Lembretes agendadas"),
+            Text::from("Scheduled reminders"),
         ],
         move |ui, app| {
             theme::text(

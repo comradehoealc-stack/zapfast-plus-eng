@@ -849,9 +849,9 @@ fn header(app: &mut App, ui: &mut egui::Ui, chat: &Chat) -> Rect {
                             if !chat.is_group() && !chat.is_channel() {
                                 let watched = app.settings.gb.is_watching_online(&chat.id);
                                 let lbl = if watched {
-                                    "Parar alerta de online"
+                                    "Stop online alert"
                                 } else {
-                                    "Avisar quando ficar online"
+                                    "Notify when online"
                                 };
                                 if widgets::menu_item(ui, &palette, Some(Icon::Bell), lbl) {
                                     app.actions
@@ -862,7 +862,7 @@ fn header(app: &mut App, ui: &mut egui::Ui, chat: &Chat) -> Rect {
                                 ui,
                                 &palette,
                                 Some(Icon::Image),
-                                "Papel de parede desta conversa…",
+                                "This chat's wallpaper…",
                             ) {
                                 app.actions.push(Action::ShowDialog(Dialog::GbChatWallpaper(
                                     chat.id.clone(),
@@ -5822,10 +5822,10 @@ fn bubble_frame(
                     .inner_margin(Margin::symmetric(8, 5))
                     .show(ui, |ui| match tr {
                         crate::gb::TranslationState::Loading => {
-                            theme::text(ui, "Traduzindo…", theme::regular(12.0), palette.secondary);
+                            theme::text(ui, "Translating…", theme::regular(12.0), palette.secondary);
                         }
                         crate::gb::TranslationState::Ready(translated) => {
-                            theme::text(ui, "Tradução", theme::semibold(11.0), palette.accent);
+                            theme::text(ui, "Translation", theme::semibold(11.0), palette.accent);
                             theme::text(
                                 ui,
                                 translated,
@@ -7787,7 +7787,7 @@ fn context_menu(
         && let Some(path) = &media.path
     {
         if audio.is_some()
-            && widgets::menu_item(ui, &palette, Some(Icon::Sticker), "Ampliar figurinha")
+            && widgets::menu_item(ui, &palette, Some(Icon::Sticker), "Enlarge sticker")
         {
             actions.push(Action::PreviewSticker(path.clone()));
         }
@@ -8983,7 +8983,7 @@ fn content(
                         {
                             theme::text(
                                 ui,
-                                "Para receber mídias de visualização única ao vivo no PC, ative o modo Android em Configurações > GB e refaça o pareamento.",
+                                "To receive view-once media live on PC, turn on Android mode in Settings > GB and re-pair.",
                                 theme::regular(11.5),
                                 palette.dim,
                             );
@@ -10997,8 +10997,8 @@ fn sticker_audio_control(
     }
     let tooltip = match &audio.state {
         MediaState::Failed(error) => error.as_str(),
-        _ if playing => "Pausar áudio da figurinha",
-        _ => "Tocar áudio da figurinha",
+        _ if playing => "Pause sticker audio",
+        _ => "Play sticker audio",
     };
     response.on_hover_text(tooltip);
 }
