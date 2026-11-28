@@ -402,7 +402,7 @@ impl Default for GbWorkerConfig {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct GbSettings {
-    // --- Privacidade e discrição ---
+    // --- Privacy and discretion ---
     /// 1. Freeze last seen / online presence.
     pub freeze_last_seen: bool,
     /// 2. Hide second delivery tick: keep passive `inactive` delivery receipts and block read/played receipts.
@@ -437,7 +437,7 @@ pub struct GbSettings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub view_once_pairing_profile: Option<ViewOncePairingProfile>,
 
-    // --- Mensagens e produtividade (11-20) ---
+    // --- Messaging and productivity (11-20) ---
     /// 11. Scheduled messages queued for automatic dispatch.
     pub scheduled_messages: Vec<ScheduledMessage>,
     /// 12. Master switch for keyword/schedule auto-replies.
@@ -461,14 +461,14 @@ pub struct GbSettings {
     /// 20. Pending message reminders.
     pub reminders: Vec<MessageReminder>,
 
-    // --- Mídia e áudio (21-25) ---
+    // --- Media and audio (21-25) ---
     /// 23. Cycle through all custom voice speeds (1x, 1.25x, 1.5x, 1.75x, 2x, 2.5x).
     pub cycle_all_voice_speeds: bool,
     /// 25. Send outgoing images in high quality (HD) by default.
     pub send_images_hd: bool,
 
-    // --- Interface e organização (26-30) ---
-    /// 26. Show GB-style top tabs (Conversas, Não lidas, Grupos, Favoritos) in chat list.
+    // --- Interface and organization (26-30) ---
+    /// 26. Show GB-style top tabs (Chats, Unread, Groups, Favorites) in chat list.
     pub classic_chat_tabs: bool,
     /// 27a. Allow pinning more than 3 chats locally at the top of the list.
     pub unlimited_local_pins: bool,
@@ -509,16 +509,16 @@ impl Default for GbSettings {
             auto_reply_rules: Vec::new(),
             quick_replies: vec![
                 QuickReply {
-                    shortcut: "/oi".into(),
-                    text: "Olá! Já já te respondo.".into(),
+                    shortcut: "/hi".into(),
+                    text: "Hi! I'll get back to you in a moment.".into(),
                 },
                 QuickReply {
-                    shortcut: "/ocupado".into(),
-                    text: "Estou ocupado agora, te retorno assim que puder.".into(),
+                    shortcut: "/busy".into(),
+                    text: "I'm busy right now, I'll get back to you as soon as I can.".into(),
                 },
             ],
             translator_enabled: true,
-            translator_target_lang: "pt".into(),
+            translator_target_lang: "en".into(),
             confirm_before_send_sticker: false,
             confirm_before_send_voice: false,
             hide_call_buttons: false,
@@ -909,11 +909,11 @@ pub fn translate_text_sync(text: &str, target_lang: &str) -> Result<String, Stri
         .get(&url)
         .header("User-Agent", "Mozilla/5.0")
         .call()
-        .map_err(|e| format!("Falha ao traduzir: {e}"))?
+        .map_err(|e| format!("Translation failed: {e}"))?
         .body_mut()
         .read_to_string()
-        .map_err(|e| format!("Resposta inválida: {e}"))?;
-    parse_gtx_translation(&body).ok_or_else(|| "Não foi possível interpretar a tradução".into())
+        .map_err(|e| format!("Invalid response: {e}"))?;
+    parse_gtx_translation(&body).ok_or_else(|| "Could not parse the translation".into())
 }
 
 fn percent_encode(input: &str) -> String {
@@ -967,7 +967,7 @@ pub fn export_sticker_file(
     dest_dir: &Path,
     as_png: bool,
 ) -> Result<PathBuf, String> {
-    std::fs::create_dir_all(dest_dir).map_err(|e| format!("Não foi possível criar pasta: {e}"))?;
+    std::fs::create_dir_all(dest_dir).map_err(|e| format!("Could not create folder: {e}"))?;
     let stem = source
         .file_stem()
         .and_then(|s| s.to_str())
@@ -975,10 +975,10 @@ pub fn export_sticker_file(
     let ts = crate::util::now();
     if as_png {
         let img = image::open(source)
-            .map_err(|e| format!("Não foi possível decodificar figurinha: {e}"))?;
+            .map_err(|e| format!("Could not decode sticker: {e}"))?;
         let dest = dest_dir.join(format!("sticker-{stem}-{ts}.png"));
         img.save_with_format(&dest, image::ImageFormat::Png)
-            .map_err(|e| format!("Erro ao salvar PNG: {e}"))?;
+            .map_err(|e| format!("Error saving PNG: {e}"))?;
         Ok(dest)
     } else {
         let ext = source
@@ -986,7 +986,7 @@ pub fn export_sticker_file(
             .and_then(|s| s.to_str())
             .unwrap_or("webp");
         let dest = dest_dir.join(format!("sticker-{stem}-{ts}.{ext}"));
-        std::fs::copy(source, &dest).map_err(|e| format!("Erro ao copiar figurinha: {e}"))?;
+        std::fs::copy(source, &dest).map_err(|e| format!("Error copying sticker: {e}"))?;
         Ok(dest)
     }
 }
@@ -996,11 +996,11 @@ pub fn save_status_media(entry: &StatusEntry, dest_dir: &Path) -> Result<PathBuf
     let source = entry
         .media_path
         .as_ref()
-        .ok_or_else(|| "Este status ainda não tem mídia baixada".to_owned())?;
+        .ok_or_else(|| "This status has no downloaded media yet".to_owned())?;
     if !source.exists() {
-        return Err("Arquivo de mídia do status não encontrado".into());
+        return Err("Status media file not found".into());
     }
-    std::fs::create_dir_all(dest_dir).map_err(|e| format!("Erro ao criar pasta: {e}"))?;
+    std::fs::create_dir_all(dest_dir).map_err(|e| format!("Error creating folder: {e}"))?;
     let ext = source
         .extension()
         .and_then(|e| e.to_str())
@@ -1018,7 +1018,7 @@ pub fn save_status_media(entry: &StatusEntry, dest_dir: &Path) -> Result<PathBuf
         .take(24)
         .collect();
     let dest = dest_dir.join(format!("status-{safe_sender}-{}.{ext}", entry.timestamp));
-    std::fs::copy(source, &dest).map_err(|e| format!("Erro ao salvar status: {e}"))?;
+    std::fs::copy(source, &dest).map_err(|e| format!("Error saving status: {e}"))?;
     Ok(dest)
 }
 
@@ -1038,7 +1038,7 @@ pub fn export_chat_media(
         "ZapFast-Media-{}",
         if safe_name.is_empty() { "chat" } else { &safe_name }
     ));
-    std::fs::create_dir_all(&folder).map_err(|e| format!("Erro ao criar pasta: {e}"))?;
+    std::fs::create_dir_all(&folder).map_err(|e| format!("Error creating folder: {e}"))?;
 
     let mut copied = 0usize;
     let mut missing = Vec::new();
@@ -1081,27 +1081,27 @@ mod tests {
     fn quick_reply_expands_on_space_and_on_send() {
         let list = vec![
             QuickReply {
-                shortcut: "/pix".into(),
-                text: "chave@pix.com".into(),
+                shortcut: "/mail".into(),
+                text: "me@example.com".into(),
             },
             QuickReply {
-                shortcut: "/oi".into(),
-                text: "Olá!".into(),
+                shortcut: "/hi".into(),
+                text: "Hello!".into(),
             },
         ];
         assert_eq!(
-            expand_quick_reply("/pix ", &list, false).as_deref(),
-            Some("chave@pix.com ")
+            expand_quick_reply("/mail ", &list, false).as_deref(),
+            Some("me@example.com ")
         );
         assert_eq!(
-            expand_quick_reply("segue /pix ", &list, false).as_deref(),
-            Some("segue chave@pix.com ")
+            expand_quick_reply("here is /mail ", &list, false).as_deref(),
+            Some("here is me@example.com ")
         );
         assert_eq!(
-            expand_quick_reply("/pix", &list, true).as_deref(),
-            Some("chave@pix.com")
+            expand_quick_reply("/mail", &list, true).as_deref(),
+            Some("me@example.com")
         );
-        assert_eq!(expand_quick_reply("foo/pix ", &list, false), None);
+        assert_eq!(expand_quick_reply("foo/mail ", &list, false), None);
     }
 
     #[test]
@@ -1109,16 +1109,16 @@ mod tests {
         let rules = vec![AutoReplyRule {
             id: 1,
             enabled: true,
-            keyword: "preço".into(),
-            reply: "A tabela está em nosso site.".into(),
+            keyword: "price".into(),
+            reply: "The price list is on our website.".into(),
             start_hour: 22,
             end_hour: 8,
             allow_groups: false,
         }];
-        assert!(match_auto_reply(&rules, "Qual o PREÇO?", false, 23).is_some());
-        assert!(match_auto_reply(&rules, "Qual o preço?", false, 7).is_some());
-        assert!(match_auto_reply(&rules, "Qual o preço?", false, 14).is_none());
-        assert!(match_auto_reply(&rules, "Qual o preço?", true, 23).is_none());
+        assert!(match_auto_reply(&rules, "What is the PRICE?", false, 23).is_some());
+        assert!(match_auto_reply(&rules, "What is the price?", false, 7).is_some());
+        assert!(match_auto_reply(&rules, "What is the price?", false, 14).is_none());
+        assert!(match_auto_reply(&rules, "What is the price?", true, 23).is_none());
     }
 
     #[test]
@@ -1132,10 +1132,10 @@ mod tests {
 
     #[test]
     fn gtx_translation_parser_joins_segments() {
-        let sample = r#"[[["Olá mundo","Hello world",null,null,1],["!","!",null,null,1]],null,"en"]"#;
+        let sample = r#"[[["Hello world","Olá mundo",null,null,1],["!","!",null,null,1]],null,"en"]"#;
         assert_eq!(
             parse_gtx_translation(sample).as_deref(),
-            Some("Olá mundo!")
+            Some("Hello world!")
         );
     }
 
