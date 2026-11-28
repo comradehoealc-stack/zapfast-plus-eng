@@ -4343,12 +4343,12 @@ impl App {
                     self.gb.known_online.insert(id.clone());
                     if !was_online && self.settings.gb.is_watching_online(&id) {
                         let name = self.display_name(&id);
-                        self.toast(format!("{name} ficou online"));
+                        self.toast(format!("{name} is online"));
                         let waker = self.waker.clone();
                         let picture = self.avatar(&id).or_else(|| self.cached_avatar(&id));
                         self.notifications.show(
-                            format!("{name} ficou online"),
-                            "Contato monitorado está online no WhatsApp".into(),
+                            format!("{name} is online"),
+                            "Watched contact is online on WhatsApp".into(),
                             picture,
                             self.settings.message_sound.clone(),
                             crate::notify::NotificationTarget {
@@ -5086,7 +5086,7 @@ impl App {
                     == Some(notice.version.as_str());
                 self.update = Some(notice.clone());
                 if changed {
-                    self.toast(format!("Nova versão do ZapFast Plus ({}) disponível", notice.version));
+                    self.toast(format!("New version of ZapFast Plus ({}) available", notice.version));
                 }
                 if !dismissed && !self.show_update {
                     self.show_update = true;
@@ -8969,9 +8969,9 @@ impl App {
                     if !trimmed.is_empty() {
                         self.send_text(jid, trimmed.to_owned(), None);
                     }
-                    self.toast("Conversa aberta pelo número");
+                    self.toast("Chat opened by number");
                 } else {
-                    self.toast_error("Número inválido. Inclua DDI + DDD + número (ex.: 5511999998888).");
+                    self.toast_error("Invalid number. Include country code + area code + number (e.g. 5511999998888).");
                 }
             }
             Action::GbTranslateMessage {
@@ -9018,7 +9018,7 @@ impl App {
                 });
                 self.mark_settings_dirty();
                 self.toast(format!(
-                    "Lembrete definido para {}",
+                    "Reminder set for {}",
                     crate::gb::format_local_short(remind_at)
                 ));
             }
@@ -9035,7 +9035,7 @@ impl App {
                 std::thread::spawn(move || {
                     let event = match crate::gb::export_sticker_file(&path, &dest_dir, as_png) {
                         Ok(saved) => crate::gb::GbBgEvent::ToastOk(format!(
-                            "Figurinha salva em {}",
+                            "Sticker saved to {}",
                             saved.display()
                         )),
                         Err(err) => crate::gb::GbBgEvent::ToastErr(err),
@@ -9081,7 +9081,7 @@ impl App {
                     std::thread::spawn(move || {
                         let event = match crate::gb::save_status_media(&entry, &dest_dir) {
                             Ok(saved) => crate::gb::GbBgEvent::ToastOk(format!(
-                                "Status salvo em {}",
+                                "Status saved to {}",
                                 saved.display()
                             )),
                             Err(err) => crate::gb::GbBgEvent::ToastErr(err),
@@ -9113,21 +9113,21 @@ impl App {
                 self.mark_settings_dirty();
                 let name = self.display_name(&chat);
                 if watching {
-                    self.toast(format!("Você será avisado quando {name} ficar online"));
+                    self.toast(format!("You will be notified when {name} comes online"));
                 } else {
-                    self.toast(format!("Alerta de online removido para {name}"));
+                    self.toast(format!("Online alert removed for {name}"));
                 }
             }
             Action::GbSetChatWallpaper { chat, color, image } => {
                 if color.is_none() && image.is_none() {
                     self.settings.gb.chat_wallpapers.remove(&chat);
-                    self.toast("Papel de parede da conversa restaurado para o padrão");
+                    self.toast("Chat wallpaper restored to default");
                 } else {
                     self.settings.gb.chat_wallpapers.insert(
                         chat,
                         crate::gb::ChatWallpaper { color, image },
                     );
-                    self.toast("Papel de parede desta conversa atualizado");
+                    self.toast("This chat's wallpaper updated");
                 }
                 self.mark_settings_dirty();
             }
@@ -9187,7 +9187,7 @@ impl App {
                 let text = self.gb.draft_broadcast_text.trim().to_owned();
                 let targets: Vec<ChatId> = self.gb.draft_broadcast_targets.iter().cloned().collect();
                 if text.is_empty() || targets.is_empty() {
-                    self.toast_error("Escolha ao menos uma conversa e digite a mensagem.");
+                    self.toast_error("Choose at least one chat and type the message.");
                 } else {
                     let count = targets.len();
                     for target in targets {
@@ -9202,7 +9202,7 @@ impl App {
                     self.gb.draft_broadcast_text.clear();
                     self.gb.draft_broadcast_targets.clear();
                     self.dialog = None;
-                    self.toast(format!("Mensagem enviada para {count} conversa(s)"));
+                    self.toast(format!("Message sent to {count} chat(s)"));
                 }
             }
             Action::GbAddScheduled {
@@ -9212,7 +9212,7 @@ impl App {
             } => {
                 let trimmed = text.trim().to_owned();
                 if trimmed.is_empty() {
-                    self.toast_error("Digite a mensagem para agendar.");
+                    self.toast_error("Type the message to schedule.");
                 } else {
                     let id = self.settings.gb.next_id();
                     let chat_label = self
@@ -9233,7 +9233,7 @@ impl App {
                     self.mark_settings_dirty();
                     self.dialog = None;
                     self.toast(format!(
-                        "Mensagem agendada para {}",
+                        "Message scheduled for {}",
                         crate::gb::format_local_short(send_at)
                     ));
                 }
@@ -9816,7 +9816,7 @@ impl App {
                 if !pinned && locally_pinned {
                     self.settings.gb.toggle_local_pin(&chat);
                     self.mark_settings_dirty();
-                    self.toast("Conversa desafixada localmente");
+                    self.toast("Chat unpinned locally");
                     if !self.chat(&chat).is_some_and(|c| c.pinned) {
                         return;
                     }
@@ -9825,7 +9825,7 @@ impl App {
                     if self.settings.gb.unlimited_local_pins {
                         self.settings.gb.toggle_local_pin(&chat);
                         self.mark_settings_dirty();
-                        self.toast("Conversa fixada localmente (além do limite de 3 do WhatsApp)");
+                        self.toast("Chat pinned locally (beyond WhatsApp's limit of 3)");
                         return;
                     }
                     self.toast(format!("You can only pin {} chats", self.pin_limit));
@@ -13244,12 +13244,12 @@ impl App {
                         }
                         if queued > 0 {
                             self.toast(format!(
-                                "{copied} mídia(s) salva(s) em {}; baixando mais {queued} pendente(s)",
+                                "{copied} media file(s) saved to {}; downloading {queued} more pending",
                                 folder.display()
                             ));
                         } else {
                             self.toast(format!(
-                                "{copied} mídia(s) exportada(s) para {}",
+                                "{copied} media file(s) exported to {}",
                                 folder.display()
                             ));
                         }
@@ -13266,7 +13266,7 @@ impl App {
                             });
                         entry.image = Some(path);
                         self.mark_settings_dirty();
-                        self.toast("Imagem de papel de parede aplicada nesta conversa");
+                        self.toast("Wallpaper image applied to this chat");
                     }
                 }
             }
@@ -13307,7 +13307,7 @@ impl App {
                             mentions: Vec::new(),
                             preview: None,
                         });
-                        self.toast(format!("Mensagem agendada enviada para {}", item.chat_label));
+                        self.toast(format!("Scheduled message sent to {}", item.chat_label));
                     }
                 }
             }
@@ -13335,7 +13335,7 @@ impl App {
                     let account_id = self.account().id.clone();
                     let sound = self.settings.mention_sound.clone();
                     self.notifications.show(
-                        format!("Lembrete: {}", rem.chat_label),
+                        format!("Reminder: {}", rem.chat_label),
                         rem.preview.clone(),
                         picture,
                         sound,

@@ -365,9 +365,9 @@ impl AutoLock {
     pub fn label(self, locale: crate::i18n::Locale) -> std::borrow::Cow<'static, str> {
         match self {
             Self::OneMinute => crate::i18n::gettext(locale, "After 1 minute"),
-            Self::FiveMinutes => std::borrow::Cow::Borrowed("Após 5 minutos"),
+            Self::FiveMinutes => std::borrow::Cow::Borrowed("After 5 minutes"),
             Self::FifteenMinutes => crate::i18n::gettext(locale, "After 15 minutes"),
-            Self::ThirtyMinutes => std::borrow::Cow::Borrowed("Após 30 minutos"),
+            Self::ThirtyMinutes => std::borrow::Cow::Borrowed("After 30 minutes"),
             Self::OneHour => crate::i18n::gettext(locale, "After 1 hour"),
         }
     }
